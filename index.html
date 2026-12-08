@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تصويت اليوم الوطني 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{ --bg1:#0d2b4a; --bg2:#061523; --bg3:#03080f; --ink:#eaf6ff; --teal:#00E5C7; --muted:#9fc4dd; }
+  *{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body{ margin:0; min-height:100vh; color:var(--ink);
+    background:radial-gradient(120% 80% at 50% -10%, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    padding:20px 14px 40px; }
+  .wrap{ max-width:520px; margin:0 auto; }
+  h1{ margin:0; font-size:24px; font-weight:800; text-align:center; }
+  .eyebrow{ text-align:center; font-size:13px; letter-spacing:3px; color:#5fd6c4; font-weight:700; margin-bottom:4px; }
+  .group-title{ text-align:center; font-size:19px; font-weight:800; margin:14px 0 2px; color:#fff; }
+  .sub{ text-align:center; color:#8fb3cc; font-size:13px; margin:4px 0 16px; }
+  .chips{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip{ display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; border-radius:20px; padding:6px 12px; }
+  .chip.open{ background:rgba(74,222,128,.12); color:#7defa1; border:1px solid rgba(74,222,128,.3); }
+  .chip.closed{ background:rgba(255,107,107,.12); color:#ff9d9d; border:1px solid rgba(255,107,107,.3); }
+  .chip.total{ background:rgba(0,229,199,.1); color:var(--teal); border:1px solid rgba(0,229,199,.25); }
+  .card{ position:relative; margin-bottom:14px; border-radius:18px; overflow:hidden;
+    background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); transition:all .25s; }
+  .card.picked{ background:rgba(0,229,199,.10); border-color:var(--teal); }
+  .card.leader{ border-color:rgba(255,200,87,.5); }
+  .cardImg{ width:100%; aspect-ratio:16/10; background:#0c2438 center/cover no-repeat;
+    display:block; border-bottom:1px solid rgba(255,255,255,.06); }
+  .cardImg.missing{ display:flex; align-items:center; justify-content:center; color:#3f6480; font-size:14px;
+    background:linear-gradient(135deg,#13354e,#0a1f30); aspect-ratio:16/10; }
+  .fill{ position:absolute; inset:0; right:0; width:0; transition:width .6s ease; }
+  .row{ position:relative; padding:14px 16px; display:flex; align-items:center; gap:12px; }
+  .num{ width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px; }
+  .name{ font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .meta{ font-size:13px;color:var(--muted);margin-top:2px; }
+  button{ border:none;cursor:pointer;font-family:inherit;border-radius:10px; }
+  .voteBtn{ flex:0 0 auto;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;background:var(--teal);color:#03080f; }
+  .voteBtn:disabled{ background:rgba(255,255,255,.06);color:#5e7d94;cursor:default; }
+  .adminToggle{ background:none;border:1px solid rgba(255,255,255,.12);color:#7da3bd;padding:8px 14px;font-size:13px;
+    display:inline-flex;align-items:center;gap:6px; }
+  .panel{ margin-top:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;
+    padding:14px;display:flex;flex-direction:column;gap:10px; }
+  .panel button{ padding:11px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px; }
+  .panel h4{ margin:6px 0 0; font-size:13px; color:#7da3bd; font-weight:700; }
+  .pbtn{ background:rgba(255,255,255,.06);color:var(--ink); }
+  .pbtn.active{ background:var(--teal); color:#03080f; }
+  .danger{ background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:#ff9d9d; }
+  .ok{ background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:#7defa1; }
+  input{ width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;
+    padding:11px;color:var(--ink);font-size:15px;font-family:inherit;text-align:center; }
+  .hint{ font-size:12px;color:#6f93ab;line-height:1.7;margin:0; }
+  .center{ text-align:center;margin-top:26px; }
+  .waiting{ text-align:center;color:#8fb3cc;font-size:15px;padding:40px 10px;line-height:1.9; }
+  #qrOverlay{ position:fixed;inset:0;background:#fff;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center; }
+  #qrOverlay .ql{ font-size:14px;letter-spacing:4px;color:#0d8f7e;font-weight:800;margin-bottom:6px; }
+  #qrOverlay h2{ margin:0 0 2px;font-size:30px;font-weight:900;color:#0c1f33; }
+  #qrOverlay .qs{ margin:0 0 22px;color:#5a7287;font-size:16px; }
+  #qrBox{ border:3px solid #0c1f33;padding:18px;border-radius:24px;background:#fff; }
+  #qrClose{ position:absolute;top:16px;left:16px;background:#eef3f7;color:#0c1f33;border-radius:12px;padding:10px; }
+  .codeTag{ margin-top:22px;border:2px dashed #7C6BFF;color:#5b48d6;border-radius:14px;padding:12px 22px;font-size:20px;font-weight:800; }
+  #setupErr{ position:fixed;inset:0;background:#03080f;color:#ff9d9d;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;font-size:16px;line-height:1.8;z-index:99; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">اليوم الوطني · 2026</div>
+  <h1>تصويت الجمهور</h1>
+  <div class="chips">
+    <span id="statusChip" class="chip open">التصويت مفتوح</span>
+    <span class="chip total"><b id="totalVotes">0</b>&nbsp;صوت</span>
+  </div>
+  <div id="groupTitle" class="group-title"></div>
+  <div class="sub">اختر مشروعاً واحداً · صوتك نهائي</div>
+  <div id="codeGate"></div>
+  <div id="cards"></div>
+  <div id="waiting" class="waiting" style="display:none;"></div>
+  <p id="thanks" style="text-align:center;color:#5fd6c4;font-size:14px;display:none;">✓ تم تسجيل صوتك في هذه المجموعة — شكراً!</p>
+  <div class="center"><button class="adminToggle" id="adminBtn">⚙ أدوات المنظّم</button></div>
+  <div id="panel" class="panel" style="display:none;"></div>
+</div>
+
+<div id="qrOverlay">
+  <button id="qrClose">✕</button>
+  <div class="ql">اليوم الوطني · 2026</div>
+  <h2>صوّت لأفضل مشروع</h2>
+  <p class="qs">امسح الرمز بكاميرا هاتفك للدخول والتصويت</p>
+  <div id="qrBox"></div>
+  <div id="qrCode" class="codeTag" style="display:none;"></div>
+  <p class="hint" style="margin-top:24px;color:#8aa0b2;">رمز ثابت — اطبعه مرة واحدة واستعمله طوال الفعالية</p>
+</div>
+
+<div id="setupErr" style="display:none;"></div>
+
+<script>
+/* ============================================================
+   إعدادات Firebase
+============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDW-HcAFQXpBgQwmE8iepMxOYMOebu9PSk",
+  authDomain: "a7md-yayyr.firebaseapp.com",
+  databaseURL: "https://a7md-yayyr-default-rtdb.firebaseio.com",
+  projectId: "a7md-yayyr",
+  storageBucket: "a7md-yayyr.firebasestorage.app",
+  messagingSenderId: "917702034613",
+  appId: "1:917702034613:web:7d26f02c2b08c7f8352afc"
+};
+const ADMIN_CODE = "admin2026";   // رمز دخول المنظّم (غيّره)
+
+// المجموعتان (الاستاذان) — كل مجموعة 5 مشاريع
+// الصور: ضع الملفات بهذه الأسماء بجانب الموقع (m1.jpg..m5.jpg و a1.jpg..a5.jpg)
+const GROUPS = [
+  { id: "g1", title: "اختر أفضل مشروع تطبيقات موبايل",
+    projects: ["مشروع 1","مشروع 2","مشروع 3","مشروع 4","مشروع 5"],
+    images: ["m1.jpg","m2.jpg","m3.jpg","m4.jpg","m5.jpg"] },
+  { id: "g2", title: "اختر أفضل مشروع ذكاء اصطناعي",
+    projects: ["مشروع 1","مشروع 2","مشروع 3","مشروع 4","مشروع 5"],
+    images: ["a1.jpg","a2.jpg","a3.jpg","a4.jpg","a5.jpg"] }
+];
+const IMAGES = { g1: GROUPS[0].images, g2: GROUPS[1].images };
+/* ============================================================ */
+
+const N = 5;
+const ACCENTS = ["#00E5C7","#FFC857","#7C6BFF","#FF6B9D","#4ADE80"];
+
+if (!firebaseConfig.databaseURL || firebaseConfig.databaseURL.indexOf("http") !== 0) {
+  const e = document.getElementById("setupErr");
+  e.style.display = "flex";
+  e.innerHTML = "لم يتم ضبط إعدادات Firebase بعد.";
+  throw new Error("Firebase not configured");
+}
+
+// ---------- REST (خفيف، يتحمّل آلاف المستخدمين) ----------
+const DB = firebaseConfig.databaseURL.replace(/\/$/,"");
+const api = (p)=> DB + "/" + p + ".json";
+async function rget(p){ try{ const r=await fetch(api(p),{cache:"no-store"}); if(!r.ok) return null; return await r.json(); }catch{ return null; } }
+async function rput(p,v){ try{ await fetch(api(p),{method:"PUT",body:JSON.stringify(v)}); }catch{} }
+async function rpatch(p,o){ try{ await fetch(api(p),{method:"PATCH",body:JSON.stringify(o)}); }catch{} }
+
+// device id
+let did = localStorage.getItem("nd_did");
+if (!did){ did="d"+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("nd_did",did); }
+
+// الإعدادات: activeGroup = أي مجموعة ظاهرة الآن ("g1" أو "g2" أو "" = لا شيء)
+let cfg = { groupTitles:{g1:GROUPS[0].title, g2:GROUPS[1].title},
+            projects:{g1:GROUPS[0].projects.slice(), g2:GROUPS[1].projects.slice()},
+            showResults:true, isOpen:true, activeGroup:"g1", round:{g1:"r1", g2:"r1"}, accessCode:"" };
+let counts=[0,0,0,0,0], total=0, myChoice=null, unlocked=false, adminOpen=false;
+
+function curGroup(){ return cfg.activeGroup; }
+function curRound(){ const g=curGroup(); return g ? (cfg.round[g]||"r1") : ""; }
+
+async function loadConfig(){
+  let c = await rget("config2");
+  if (!c){ await rput("config2", cfg); c = cfg; }
+  cfg = Object.assign({}, cfg, c);
+  cfg.round = Object.assign({g1:"r1",g2:"r1"}, c.round||{});
+  cfg.projects = Object.assign({g1:GROUPS[0].projects.slice(),g2:GROUPS[1].projects.slice()}, c.projects||{});
+  cfg.groupTitles = Object.assign({g1:GROUPS[0].title,g2:GROUPS[1].title}, c.groupTitles||{});
+  const g=curGroup();
+  if (g){
+    const v = localStorage.getItem("voted_"+g+"_"+curRound());
+    myChoice = v!==null ? Number(v) : null;
+  } else myChoice = null;
+  const ck = localStorage.getItem("nd_codeok");
+  unlocked = !cfg.accessCode || ck==="1";
+}
+
+async function loadSummaryForVoter(){
+  const g=curGroup(); if(!g){ counts=[0,0,0,0,0]; total=0; return; }
+  const s = await rget("summary/"+g+"_"+curRound());
+  if (s && Array.isArray(s.counts)){ counts=s.counts.slice(0,N); while(counts.length<N)counts.push(0); total=counts.reduce((a,b)=>a+b,0); }
+  else { counts=[0,0,0,0,0]; total=0; }
+}
+
+async function adminTally(){
+  const g=curGroup(); if(!g){ counts=[0,0,0,0,0]; total=0; return; }
+  const v = await rget("votes/"+g+"_"+curRound()) || {};
+  const c=[0,0,0,0,0];
+  Object.values(v).forEach(idx=>{const i=Number(idx); if(i>=0&&i<N)c[i]++;});
+  counts=c; total=c.reduce((a,b)=>a+b,0);
+  rput("summary/"+g+"_"+curRound(), {counts:c,total,ts:Date.now()});
+}
+
+function vote(i){
+  const g=curGroup();
+  if (!g || !cfg.isOpen || myChoice!==null || !unlocked) return;
+  myChoice=i;
+  localStorage.setItem("voted_"+g+"_"+curRound(), String(i));
+  rput("votes/"+g+"_"+curRound()+"/"+did, i);
+  counts[i]=(counts[i]||0)+1; total++;
+  render();
+}
+
+function submitCode(val){
+  if (val===cfg.accessCode){ localStorage.setItem("nd_codeok","1"); unlocked=true; render(); }
+  else alert("الرمز غير صحيح");
+}
+
+// ---------- أدوات المنظّم ----------
+function showGroup(g){ cfg.activeGroup=g; rpatch("config2",{activeGroup:g}); loadConfig().then(render); }
+function toggleOpen(){ cfg.isOpen=!cfg.isOpen; rpatch("config2",{isOpen:cfg.isOpen}); render(); }
+function toggleResults(){ cfg.showResults=!cfg.showResults; rpatch("config2",{showResults:cfg.showResults}); render(); }
+function saveCode(v){ cfg.accessCode=v.trim(); rpatch("config2",{accessCode:cfg.accessCode}); render(); }
+function saveName(g,i,v){ const p=cfg.projects[g].slice(); p[i]=v.trim()||p[i]; cfg.projects[g]=p; const o={}; o[g]=p; rpatch("config2/projects",o); render(); }
+function resetGroup(g){ const rid="r"+Date.now(); cfg.round[g]=rid; const o={}; o[g]=rid; rpatch("config2/round",o); if(g===curGroup()){counts=[0,0,0,0,0];total=0;myChoice=null;} render(); }
+
+// ---------- render ----------
+function render(){
+  const g = curGroup();
+  const showResults = cfg.showResults;
+  const _total = counts.reduce((a,b)=>a+b,0);
+  const maxC = Math.max(...counts);
+  const tie = _total>0 && counts.filter(c=>c===maxC).length>1;
+  const leader = _total>0 ? counts.indexOf(maxC) : -1;
+  const needCode = cfg.accessCode && !unlocked;
+
+  document.getElementById("totalVotes").textContent = _total;
+  const chip = document.getElementById("statusChip");
+  chip.className = "chip " + (cfg.isOpen && g ? "open" : "closed");
+  chip.textContent = (cfg.isOpen && g) ? "▶ التصويت مفتوح" : "❚❚ التصويت مغلق";
+  document.getElementById("groupTitle").textContent = g ? (cfg.groupTitles[g]||"") : "";
+
+  const gate = document.getElementById("codeGate");
+  const cards = document.getElementById("cards");
+  const waiting = document.getElementById("waiting");
+
+  // لا توجد مجموعة ظاهرة
+  if (!g){
+    gate.innerHTML=""; cards.innerHTML=""; document.getElementById("thanks").style.display="none";
+    waiting.style.display="block";
+    waiting.textContent = "التصويت لم يبدأ بعد.\nانتظر إعلان المنظّم لبدء التصويت.";
+    renderPanel(); return;
+  }
+  waiting.style.display="none";
+
+  if (needCode && cfg.isOpen){
+    gate.innerHTML = '<div style="background:rgba(124,107,255,.08);border:1px solid rgba(124,107,255,.3);border-radius:14px;padding:16px;margin-bottom:16px;text-align:center;">'
+      +'<p style="margin:0 0 10px;color:#cdbfff;font-size:14px;">أدخل رمز التصويت للمشاركة</p>'
+      +'<div style="display:flex;gap:8px;"><input id="codeIn" inputmode="numeric" placeholder="الرمز" />'
+      +'<button class="voteBtn" style="background:#7C6BFF;color:#fff;" onclick="submitCode(document.getElementById(\'codeIn\').value.trim())">دخول</button></div></div>';
+  } else gate.innerHTML="";
+
+  const names = cfg.projects[g];
+  const imgs = IMAGES[g] || [];
+  cards.innerHTML="";
+  names.forEach((name,i)=>{
+    const pct = _total>0 ? Math.round(counts[i]/_total*100) : 0;
+    const isLeader = !tie && i===leader && _total>0;
+    const picked = myChoice===i;
+    const locked = !cfg.isOpen || myChoice!==null || needCode;
+    const src = imgs[i] || "";
+    const card=document.createElement("div");
+    card.className="card"+(picked?" picked":"")+(isLeader?" leader":"");
+    card.innerHTML =
+      '<img class="cardImg" src="'+src+'" alt="'+escapeAttr(name)+'" '
+        +'onerror="this.classList.add(\'missing\');this.removeAttribute(\'src\');this.textContent=\'الصورة \'+'+(i+1)+'+\' — ارفع \'+'+JSON.stringify(src)+';">'
+      +(showResults ? '<div class="fill" style="width:'+pct+'%;background:linear-gradient(90deg,'+ACCENTS[i]+'22,'+ACCENTS[i]+'10);"></div>' : '')
+      +'<div class="row">'
+      +'<div class="num" style="background:'+ACCENTS[i]+'22;color:'+ACCENTS[i]+';">'+(i+1)+'</div>'
+      +'<div style="flex:1;min-width:0;"><div class="name">'+escapeHtml(name)+(isLeader?' 🏆':'')+'</div>'
+      +(showResults ? '<div class="meta">'+counts[i]+' صوت · '+pct+'%</div>' : '')+'</div>'
+      +'<button class="voteBtn'+(picked?' picked':'')+'" '+(locked?'disabled':'')+' data-i="'+i+'">'+(picked?'✓ صوتك':'صوّت')+'</button>'
+      +'</div>';
+    cards.appendChild(card);
+  });
+  cards.querySelectorAll("button[data-i]").forEach(b=>b.addEventListener("click",()=>vote(Number(b.dataset.i))));
+  document.getElementById("thanks").style.display = myChoice!==null ? "block":"none";
+  renderPanel();
+}
+
+function renderPanel(){
+  const panel=document.getElementById("panel");
+  panel.style.display = adminOpen ? "flex":"none";
+  if(!adminOpen) return;
+  const g=curGroup();
+  panel.innerHTML =
+     '<h4>المجموعة الظاهرة للجمهور الآن</h4>'
+    +'<div style="display:flex;gap:8px;">'
+      +'<button class="pbtn'+(g==="g1"?" active":"")+'" style="flex:1;" onclick="showGroup(\'g1\')">تطبيقات موبايل</button>'
+      +'<button class="pbtn'+(g==="g2"?" active":"")+'" style="flex:1;" onclick="showGroup(\'g2\')">ذكاء اصطناعي</button>'
+    +'</div>'
+    +'<button class="pbtn" onclick="showGroup(\'\')">🚫 إخفاء الكل (لا تصويت)</button>'
+    +'<button class="'+(cfg.isOpen?"danger":"ok")+'" onclick="toggleOpen()">'+(cfg.isOpen?"❚❚ إغلاق التصويت":"▶ فتح التصويت")+'</button>'
+    +'<button class="pbtn" onclick="toggleResults()">'+(cfg.showResults?"🙈 إخفاء النتائج عن الجمهور":"👁 إظهار النتائج للجمهور")+'</button>'
+    +'<div style="display:flex;gap:8px;"><input id="codeDraft" placeholder="رمز التصويت (اختياري)" style="text-align:right;" value="'+(cfg.accessCode||"")+'">'
+      +'<button class="voteBtn" style="background:#7C6BFF;color:#fff;" onclick="saveCode(document.getElementById(\'codeDraft\').value)">حفظ</button></div>'
+    + (g ? ('<h4>أسماء مشاريع: '+(g==="g1"?"تطبيقات موبايل":"ذكاء اصطناعي")+'</h4>'
+        +'<div style="display:flex;flex-direction:column;gap:6px;">'+cfg.projects[g].map((nm,i)=>
+          '<div style="display:flex;gap:6px;"><input value="'+escapeAttr(nm)+'" style="text-align:right;font-size:14px;" id="nm'+i+'">'
+          +'<button class="voteBtn" style="background:rgba(255,255,255,.1);color:#eaf6ff;font-size:13px;" onclick="saveName(\''+g+'\','+i+',document.getElementById(\'nm'+i+'\').value)">حفظ</button></div>'
+        ).join("")+'</div>') : '')
+    +'<button class="ok" style="background:#00E5C7;color:#03080f;" onclick="showQR()">▦ عرض رمز QR للجمهور</button>'
+    +'<div style="display:flex;gap:8px;">'
+      +'<button class="danger" style="flex:1;" onclick="if(confirm(\'تصفير أصوات تطبيقات موبايل؟\'))resetGroup(\'g1\')">↺ تصفير موبايل</button>'
+      +'<button class="danger" style="flex:1;" onclick="if(confirm(\'تصفير أصوات ذكاء اصطناعي؟\'))resetGroup(\'g2\')">↺ تصفير ذكاء</button>'
+    +'</div>'
+    +'<p class="hint">الطالب يصوّت مرة لكل مجموعة. بدّل المجموعة الظاهرة من الأزرار فوق: أظهر تطبيقات موبايل ليصوّتوا، ثم بدّل لذكاء اصطناعي. «تصفير» يمسح أصوات تلك المجموعة فقط.</p>';
+}
+
+function escapeHtml(s){ return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s){ return s.replace(/"/g,'&quot;'); }
+
+document.getElementById("adminBtn").addEventListener("click",()=>{
+  if(!adminOpen){ const c=prompt("رمز دخول المنظّم:"); if(c!==ADMIN_CODE){ if(c!==null)alert("رمز غير صحيح"); return; } }
+  adminOpen=!adminOpen; render();
+});
+
+let qrMade=false;
+function showQR(){
+  const ov=document.getElementById("qrOverlay"); ov.style.display="flex";
+  if(!qrMade){ new QRCode(document.getElementById("qrBox"),{text:window.location.href,width:300,height:300,correctLevel:QRCode.CorrectLevel.M}); qrMade=true; }
+  const ct=document.getElementById("qrCode");
+  if(cfg.accessCode){ ct.style.display="block"; ct.textContent="رمز التصويت: "+cfg.accessCode; } else ct.style.display="none";
+}
+document.getElementById("qrClose").addEventListener("click",()=>{ document.getElementById("qrOverlay").style.display="none"; });
+
+// ---------- حلقة التحديث ----------
+async function tick(){
+  await loadConfig();
+  if (adminOpen) await adminTally();
+  else if (cfg.showResults) await loadSummaryForVoter();
+  else { counts=[0,0,0,0,0]; total=0; }
+  render();
+}
+tick();
+setInterval(tick, 4000);
+</script>
+</body>
+</html>
